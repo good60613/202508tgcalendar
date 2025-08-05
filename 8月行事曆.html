@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台中場地8月活動統整行事曆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .legend {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .legend-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e9ecef;
+            padding: 20px;
+        }
+
+        .day-header {
+            background: #343a40;
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .day-cell {
+            background: white;
+            min-height: 180px;
+            padding: 10px;
+            border-radius: 8px;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .day-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .day-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .event {
+            background: #3498db;
+            color: white;
+            padding: 6px 8px;
+            margin: 4px 0;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            line-height: 1.2;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .event:hover {
+            transform: scale(1.02);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .event.jukuya { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .event.toyroom { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+        .event.gengyiroom { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .event.think { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .event.zoo { background: linear-gradient(135deg, #34495e, #2c3e50); }
+
+        .event-venue {
+            font-weight: bold;
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+
+        .event-title {
+            margin-top: 2px;
+        }
+
+        .event-time {
+            font-size: 0.65rem;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .today {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7) !important;
+            border: 2px solid #f1c40f;
+        }
+
+        .register-icon {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-grid {
+                font-size: 0.8rem;
+            }
+            
+            .day-cell {
+                min-height: 120px;
+                padding: 5px;
+            }
+            
+            .event {
+                font-size: 0.7rem;
+                padding: 4px 6px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>台中場地8月活動統整行事曆</h1>
+            <p>2025年8月 • 更新日期：2025.08.05</p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">場地圖例</div>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                    <span>拘久屋</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"></div>
+                    <span>玩具間</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #f39c12, #e67e22);"></div>
+                    <span>更衣間</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #2ecc71, #27ae60);"></div>
+                    <span>思</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #34495e, #2c3e50);"></div>
+                    <span>動物方程式</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="calendar-grid" id="calendar">
+            <!-- Calendar will be generated by JavaScript -->
+        </div>
+    </div>
+
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const events = [
+            // 拘久屋
+            { date: 2, venue: '拘久屋', title: '開幕典禮', time: '14:00~18:00', class: 'jukuya', link: null },
+            { date: 5, venue: '拘久屋', title: '玩耍家常日', time: '18:00~21:30', class: 'jukuya', link: 'https://t.co/EBXfBV6yWk' },
+            { date: 10, venue: '拘久屋', title: '矇眼躲貓貓', time: '14:00~18:00', class: 'jukuya', link: 'https://t.co/FLYbKACres' },
+            { date: 12, venue: '拘久屋', title: '玩耍家常日', time: '18:00~21:30', class: 'jukuya', link: 'https://t.co/EBXfBV6yWk' },
+            { date: 17, venue: '拘久屋', title: '綁一綁，就熟了-練繩活動', time: '14:00~18:00', class: 'jukuya', link: 'https://t.co/Pt7FsVKmQ2' },
+            { date: 19, venue: '拘久屋', title: '玩耍家常日', time: '18:00~21:30', class: 'jukuya', link: 'https://t.co/EBXfBV6yWk' },
+            { date: 26, venue: '拘久屋', title: '玩耍家常日', time: '18:00~21:30', class: 'jukuya', link: 'https://t.co/EBXfBV6yWk' },
+
+            // 玩具間
+            { date: 3, venue: '玩具間', title: 'BD玩法及體驗Lv1', time: '13:30~16:30', class: 'toyroom', link: 'https://forms.gle/1fjC9ydxxvSuFQcV8' },
+            { date: 9, venue: '玩具間', title: 'SP拍打交流會', time: '13:30~16:30', class: 'toyroom', link: 'https://forms.gle/KmtFxwr8ZniMQB167' },
+            { date: 10, venue: '玩具間', title: 'BD玩法及體驗Lv1', time: '13:30~16:30', class: 'toyroom', link: 'https://forms.gle/Z31WhYfnNyKV2jnS6' },
+            { date: 16, venue: '玩具間', title: '別館-V.I.P專場', time: '18:00~次日12:00', class: 'toyroom', link: 'https://forms.gle/PRaU3j84XR6dhENY9' },
+            { date: 22, venue: '玩具間', title: '夜間放飛日', time: '19:00~22:00', class: 'toyroom', link: 'https://forms.gle/hTRqykydNxRNzaMG8' },
+            { date: 31, venue: '玩具間', title: 'SP拍打交流會', time: '13:30~16:30', class: 'toyroom', link: 'https://forms.gle/Dd61i5AutCoLYieK6' },
+
+            // 更衣間
+            { date: 16, venue: '更衣間', title: '女王 の 踩踏日', time: '14:00~17:00', class: 'gengyiroom', link: 'https://t.co/uIEa4Icni2' },
+            { date: 17, venue: '更衣間', title: 'SP交流日', time: '14:00~17:00', class: 'gengyiroom', link: 'https://t.co/ziqbPTSnMh' },
+            { date: 20, venue: '更衣間', title: '踩踏日 (平日場)', time: '14:00~17:00', class: 'gengyiroom', link: 'https://t.co/l8dEQbjrY1' },
+            { date: 23, venue: '更衣間', title: '酒精日', time: '19:00~22:00', class: 'gengyiroom', link: 'https://t.co/KMjUoy36yY' },
+            { date: 24, venue: '更衣間', title: '女僕咖啡廳 2.0', time: '14:00~17:00', class: 'gengyiroom', link: 'https://t.co/34BPQJI1QY' },
+
+            // 思
+            { date: 5, venue: '思', title: '劇本殺之夜', time: '19:00~開始', class: 'think', link: 'https://t.co/z6DN07ur4W' },
+            { date: 7, venue: '思', title: '從零開始 🔺', time: '19:00~21:30', class: 'think', link: 'https://t.co/pXJ6HVKPt0' },
+            { date: 10, venue: '思', title: '行戒日 🔺', time: '14:00~17:00', class: 'think', link: 'https://t.co/pXJ6HVKPt0' },
+            { date: 19, venue: '思', title: '桌遊日（狼人殺）', time: '19:00~開始', class: 'think', link: 'https://t.co/KclW8k0HFB' },
+            { date: 28, venue: '思', title: '問心之時（純女Talk）🔺', time: '19:00~21:30', class: 'think', link: 'https://t.co/BFyeJLaGP0' },
+
+            // 動物方程式
+            { date: 10, venue: '動物方程式', title: '練繩日 🌙', time: '19:00~22:00', class: 'zoo', link: 'https://t.co/KVM5qvXWK0' },
+            { date: 16, venue: '動物方程式', title: 'Soa的進階繩課 🔅', time: '14:00~16:30', class: 'zoo', link: 'https://t.co/fs48unuleS' },
+            { date: 17, venue: '動物方程式', title: 'SP拍賣會 🔅', time: '14:00~17:00', class: 'zoo', link: 'https://t.co/KofUQtcIOR' },
+            { date: 20, venue: '動物方程式', title: '練繩日 🌙', time: '19:00~22:00', class: 'zoo', link: 'https://t.co/KVM5qvXWK0' },
+            { date: 23, venue: '動物方程式', title: '人改&穿刺實作交流分享 🔅', time: '14:00~17:00', class: 'zoo', link: 'https://t.co/uxlRmy5Z1g' },
+            { date: 23, venue: '動物方程式', title: '邂逅角落 🌙', time: '19:00~22:00', class: 'zoo', link: 'https://t.co/KVM5qvXWK0' },
+            { date: 29, venue: '動物方程式', title: '新手入圈聊天室 🌙', time: '19:30~21:30', class: 'zoo', link: 'https://t.co/KVM5qvXWK0' },
+            { date: 30, venue: '動物方程式', title: '練繩日 🔅', time: '14:00~17:00', class: 'zoo', link: 'https://t.co/KVM5qvXWK0' }
+        ];
+
+        function generateCalendar() {
+            const calendar = document.getElementById('calendar');
+            const daysOfWeek = ['日', '一', '二', '三', '四', '五', '六'];
+            
+            // Add day headers
+            daysOfWeek.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = day;
+                calendar.appendChild(dayHeader);
+            });
+
+            // August 2025 starts on Friday (day 5), so we need 5 empty cells for July
+            const firstDayOfMonth = 5; // Friday
+            const daysInMonth = 31;
+            
+            // Add empty cells for previous month
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'day-cell other-month';
+                calendar.appendChild(emptyCell);
+            }
+
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                
+                if (day === 5) { // Today is August 5th
+                    dayCell.classList.add('today');
+                }
+
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+
+                // Add events for this day
+                const dayEvents = events.filter(event => event.date === day);
+                dayEvents.forEach(event => {
+                    const eventDiv = document.createElement('div');
+                    eventDiv.className = `event ${event.class}`;
+                    eventDiv.style.position = 'relative';
+                    eventDiv.innerHTML = `
+                        <div class="event-venue">${event.venue}</div>
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-time">${event.time}</div>
+                        ${event.link ? '<div class="register-icon">🔗</div>' : ''}
+                    `;
+                    eventDiv.addEventListener('click', () => showEventDetails(event));
+                    dayCell.appendChild(eventDiv);
+                });
+
+                calendar.appendChild(dayCell);
+            }
+        }
+
+        function showEventDetails(event) {
+            const modal = document.getElementById('eventModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            let linkButton = '';
+            if (event.link) {
+                linkButton = `<div style="margin-top: 20px;">
+                    <a href="${event.link}" target="_blank" style="
+                        background: linear-gradient(135deg, #3498db, #2980b9);
+                        color: white;
+                        padding: 12px 24px;
+                        border-radius: 8px;
+                        text-decoration: none;
+                        display: inline-block;
+                        font-weight: bold;
+                        transition: transform 0.2s ease;
+                    " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        🔗 前往報名
+                    </a>
+                </div>`;
+            }
+            
+            modalContent.innerHTML = `
+                <h2 style="color: #2c3e50; margin-bottom: 10px;">${event.venue}</h2>
+                <h3 style="color: #34495e; margin-bottom: 15px;">${event.title}</h3>
+                <p style="margin-bottom: 8px;"><strong>日期：</strong>8月${event.date}日</p>
+                <p style="margin-bottom: 15px;"><strong>時間：</strong>${event.time}</p>
+                ${linkButton}
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        // Modal close functionality
+        document.querySelector('.close').addEventListener('click', function() {
+            document.getElementById('eventModal').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('eventModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Generate calendar on page load
+        generateCalendar();
+    </script>
+</body>
+</html>
